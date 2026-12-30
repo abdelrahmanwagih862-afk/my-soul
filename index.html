@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كل سنة وانتي معايا يا منة ✨</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #2b0f21 0%, #0d0a1a 100%);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 40px 30px;
+      border-radius: 25px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 117, 143, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-width: 380px;
+      width: 100%;
+    }
+
+    .lock-icon { font-size: 3rem; margin-bottom: 10px; }
+
+    #passInput {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 15px 0;
+      border-radius: 25px;
+      border: 1px solid rgba(255, 117, 143, 0.5);
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-size: 1.1rem;
+      text-align: center;
+      outline: none;
+    }
+
+    #passError {
+      color: #ff758f;
+      font-size: 0.95rem;
+      min-height: 22px;
+      margin-top: 10px;
+    }
+
+    #musicToggle {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 117, 143, 0.45);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      font-size: 0.95rem;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 35px 25px;
+      border-radius: 25px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(255, 77, 109, 0.15);
+      max-width: 560px;
+      width: 100%;
+      border: 1px solid rgba(255, 117, 143, 0.3);
+      display: none;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      margin: 0 0 10px;
+      color: #ffccd5;
+      text-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: #e0e0e0;
+      margin-bottom: 22px;
+    }
+
+    #countdown {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 14px 12px;
+      border-radius: 15px;
+      min-width: 70px;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #ffd166;
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.4);
+    }
+
+    .time-box small { font-size: 0.85rem; color: #f8edeb; }
+
+    .main-btn {
+      background: linear-gradient(45deg, #e01e37, #ff4d6d, #ff758f);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 35px;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 8px 25px rgba(255, 42, 95, 0.5);
+    }
+
+    .main-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 35px rgba(255, 42, 95, 0.8);
+    }
+
+    #surpriseArea { display: none; margin-top: 20px; }
+
+    .heart-stage {
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, rgba(255, 42, 95, 0.18) 0%, transparent 70%);
+      border-radius: 20px;
+    }
+
+    .big-heart {
+      font-size: 6.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 25px rgba(255, 42, 95, 0.9));
+      animation: heartbeat 1.4s ease-in-out infinite;
+    }
+
+    .roses-row {
+      font-size: 2.6rem;
+      margin-top: -10px;
+      filter: drop-shadow(0 0 12px rgba(255, 77, 109, 0.6));
+      animation: sway 2.8s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+
+    #surpriseMessage {
+      margin-top: 15px;
+      padding: 22px;
+      background: rgba(255, 77, 109, 0.14);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 117, 143, 0.4);
+      font-size: 1.1rem;
+      line-height: 1.9;
+      color: #fff0f3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      min-height: 120px;
+      text-align: right;
+    }
+
+    .wishes-section {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      text-align: right;
+    }
+
+    .wishes-section h3 {
+      color: #ffd166;
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .wish-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.25s ease;
+    }
+
+    .wish-item:hover { background: rgba(255, 77, 109, 0.2); }
+
+    .wish-item.checked {
+      background: rgba(255, 77, 109, 0.25);
+      border-color: #ff758f;
+      text-decoration: line-through;
+      color: #ffccd5;
+    }
+
+    .wish-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffd166;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .wish-item.checked .wish-check {
+      background: #ff4d6d;
+      border-color: #ff4d6d;
+      color: white;
+    }
+
+    .floating-heart {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 200;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-100px) scale(1.4); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fxCanvas"></canvas>
+
+  <button id="musicToggle" type="button" onclick="toggleMusic()">
+    <span id="musicIcon">🔊</span>
+    <span id="musicText">إيقاف الأغنية</span>
+  </button>
+
+  <div class="page-wrapper">
+    <!-- شاشة الباسورد -->
+    <div class="lock-card" id="lockCard">
+      <div class="lock-icon">🔒❤️</div>
+      <h2 style="color:#ffccd5; margin:0 0 8px;">الموقع ده مقفول ليكي بس</h2>
+      <p style="color:#d8e2dc; font-size:0.95rem; margin:0;">اكتبي كلمة السر عشان تفتحي المفاجأة:</p>
+      <input type="text" id="passInput" placeholder="اكتبي الباسورد هنا..." autocomplete="off" onkeydown="if(event.key==='Enter'){openSite();}" />
+      <button type="button" class="main-btn" onclick="openSite()" style="width:100%;">افتحي 🎁</button>
+      <div id="passError"></div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="card" id="mainCard">
+      <h1>كل سنة وانتي معايا يا منة ❤️</h1>
+      <p class="subtitle">فاضل على السنة الجديدة مع بعض:</p>
+
+      <div id="countdown">
+        <div class="time-box"><span id="days">00</span><small>يوم</small></div>
+        <div class="time-box"><span id="hours">00</span><small>ساعة</small></div>
+        <div class="time-box"><span id="minutes">00</span><small>دقيقة</small></div>
+        <div class="time-box"><span id="seconds">00</span><small>ثانية</small></div>
+      </div>
+
+      <button type="button" class="main-btn" id="surpriseBtn" onclick="showSurprise()">اضغطي هنا للمفاجأة 🎁</button>
+
+      <div id="surpriseArea">
+        <div class="heart-stage">
+          <div class="big-heart">❤️</div>
+          <div class="roses-row">🌹💐🌹</div>
+        </div>
+
+        <div id="surpriseMessage"></div>
+
+        <div class="wishes-section">
+          <h3>✨ أمانينا في 2027 سوا (دوسي على كل واحدة)</h3>
+          <div class="wish-item" onclick="toggleWish(this, event)">
+            <div class="wish-check"></div>
+            <span>نفضل دايماً جنب بعض ومش نفترق أبداً ❤️</span>
+          </div>
+          <div class="wish-item" onclick="toggleWish(this, event)">
+            <div class="wish-check"></div>
+            <span>نطلع خروجات حلوة ونصنع ذكريات أكتر 📸</span>
+          </div>
+          <div class="wish-item" onclick="toggleWish(this, event)">
+            <div class="wish-check"></div>
+            <span>نحقق كل أحلامنا وإحنا بنشجع بعض دايماً 🌟</span>
+          </div>
+          <div class="wish-item" onclick="toggleWish(this, event)">
+            <div class="wish-check"></div>
+            <span>ضحكتك ماتغيبش عن وشك ولا لحظة في السنة كلها ✨</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="song.mp3" loop preload="none"></audio>
+
+  <script>
+    function openSite() {
+      var input = document.getElementById("passInput");
+      var val = (input.value || "").trim().toLowerCase();
+      if (val === "love") {
+        document.getElementById("lockCard").style.display = "none";
+        document.getElementById("mainCard").style.display = "block";
+        document.getElementById("musicToggle").style.display = "flex";
+      } else {
+        document.getElementById("passError").innerText = "كلمة السر غلط، تأكدي إنها بالإنجليزي (love) 😉";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    var music = document.getElementById("bgMusic");
+    function toggleMusic() {
+      if (music.paused) {
+        music.play().catch(function() {});
+        document.getElementById("musicIcon").innerText = "🔊";
+        document.getElementById("musicText").innerText = "إيقاف الأغنية";
+      } else {
+        music.pause();
+        document.getElementById("musicIcon").innerText = "🔇";
+        document.getElementById("musicText").innerText = "تشغيل الأغنية";
+      }
+    }
+
+    var newYearDate = new Date("Jan 1, 2027 00:00:00").getTime();
+    var fireworksActive = false;
+
+    var timer = setInterval(function() {
+      var now = new Date().getTime();
+      var distance = newYearDate - now;
+      if (distance < 0) {
+        clearInterval(timer);
+        document.getElementById("countdown").innerHTML = "<h2 style='color:#ffd166;'>سنة جديدة سعيدة علينا! 🎉❤️</h2>";
+        fireworksActive = true;
+        return;
+      }
+      document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+      document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000);
+    }, 1000);
+
+    var messageText =
+      "بصي بقا يا ستي..\n\n" +
+      "أنا من ساعة ما عرفتك يوم 10/10 وأنا حياتي ليها طعم تاني،\n" +
+      "بقيت بستنى إني أكلمك وأعرف إيه اللي حصل معاكي،\n" +
+      "وببقى مستمتع ومش بزهق، وعمري ما مليت منك ولا همل منك.\n\n" +
+      "وجودك بيفرق في يومي بجد، وبيخليني أرتاح وأنا بتكلم معاكي في أي حاجة.\n" +
+      "شكراً على الوقت الحلو اللي بنقضيه سوا وعلى إنك دايماً بتسمعيني.\n\n" +
+      "إحنا داخلين على 2027، وأتمنى تبقى سنة حلوة عليكي وعلينا،\n" +
+      "ونفضل بنفس الروح الحلوة دي على طول من غير ما حاجة تتغير بينا.\n\n" +
+      "كل سنة وانتي طيبة وبخير دايماً يا منة!\n" +
+      "بحبك يا نور عيني ✨❤️";
+
+    var typingStarted = false;
+    function startTypewriter() {
+      if (typingStarted) return;
+      typingStarted = true;
+      var target = document.getElementById("surpriseMessage");
+      var i = 0;
+      function typeChar() {
+        if (i < messageText.length) {
+          var ch = messageText.charAt(i);
+          target.innerHTML += ch === "\n" ? "<br>" : ch;
+          i++;
+          setTimeout(typeChar, 38);
+        }
+      }
+      typeChar();
+    }
+
+    function toggleWish(el, event) {
+      el.classList.toggle("checked");
+      var check = el.querySelector(".wish-check");
+      check.innerText = el.classList.contains("checked") ? "✓" : "";
+      if (el.classList.contains("checked")) {
+        for (var i = 0; i < 6; i++) {
+          var heart = document.createElement("div");
+          heart.className = "floating-heart";
+          heart.innerText = ["❤️", "💖", "✨", "💕"][Math.floor(Math.random() * 4)];
+          heart.style.left = (event.clientX + (Math.random() - 0.5) * 60) + "px";
+          heart.style.top = (event.clientY + (Math.random() - 0.5) * 20) + "px";
+          document.body.appendChild(heart);
+          (function(h) {
+            setTimeout(function() { h.remove(); }, 1500);
+          })(heart);
+        }
+      }
+    }
+
+    var canvas = document.getElementById("fxCanvas");
+    var ctx = canvas.getContext("2d");
+    var cw = 0, ch = 0;
+
+    function resizeCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    var flakes = [];
+    for (var i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: Math.random() * 2.5 + 1,
+        d: Math.random() * 1 + 0.4,
+        color: Math.random() > 0.35 ? "rgba(255,255,255,0.75)" : "rgba(255,209,102,0.85)"
+      });
+    }
+
+    var fireworks = [];
+    function spawnFirework() {
+      var x = Math.random() * cw;
+      var y = Math.random() * (ch * 0.55);
+      var colors = ["#ff4d6d", "#ffd166", "#ffccd5", "#72efdd", "#ffffff"];
+      var color = colors[Math.floor(Math.random() * colors.length)];
+      for (var i = 0; i < 24; i++) {
+        var angle = (Math.PI * 2 * i) / 24;
+        var speed = Math.random() * 3.5 + 1.5;
+        fireworks.push({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color: color });
+      }
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.5;
+        if (f.y > ch) { f.y = -5; f.x = Math.random() * cw; }
+      }
+      if (fireworksActive && Math.random() < 0.04) spawnFirework();
+      for (var j = fireworks.length - 1; j >= 0; j--) {
+        var p = fireworks[j];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha -= 0.015;
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        if (p.alpha <= 0) fireworks.splice(j, 1);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+
+    function showSurprise() {
+      document.getElementById("surpriseArea").style.display = "block";
+      document.getElementById("surpriseBtn").style.display = "none";
+      fireworksActive = true;
+      startTypewriter();
+      music.play().catch(function() {});
+    }
+  </script>
+
+</body>
+</html>
